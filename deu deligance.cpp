@@ -5,70 +5,70 @@
 
 using namespace std;
 
-vector<string> split(const string &text, char delimiter)
-{
-    vector<string> tokens;
+vector<string> splitIntoParagraphs(const string& text) {
+    vector<string> paragraphs;
     stringstream ss(text);
-    string token;
-    while (getline(ss, token, delimiter))
-    {
-        tokens.push_back(token);
+    string line;
+    string currentParagraph = "";
+
+    while (getline(ss, line)) {
+        if (line == "") {
+            if (currentParagraph != "") {
+                paragraphs.push_back(currentParagraph);
+                currentParagraph = "";
+            }
+        } else {
+            currentParagraph += line + " ";
+        }
     }
-    return tokens;
+
+    if (currentParagraph != "") {
+        paragraphs.push_back(currentParagraph);
+    }
+
+    return paragraphs;
 }
 
-void searchPhrase(const vector<string> &lines, const string &searchedPhrase)
-{
+void searchPhrase(const vector<string>& paragraphs, const string& searchedPhrase) {
     bool foundAny = false;
 
-    for (int lineNum = 0; lineNum < lines.size(); lineNum++)
-    {
-        if (lines[lineNum].find(searchedPhrase) != string::npos)
-        {
+    for (int p = 0; p < paragraphs.size(); p++) {
+        if (paragraphs[p].find(searchedPhrase) != string::npos) {
+            cout << "\"" << searchedPhrase << "\" found in paragraph " << (p + 1) << endl;
             foundAny = true;
         }
     }
 
-    if (foundAny)
-    {
-        cout << "\"" << searchedPhrase << "\" is present." << endl;
-    }
-    else
-    {
+    if (!foundAny) {
         cout << "\"" << searchedPhrase << "\" not found." << endl;
     }
 }
 
-int main()
-{
-    // words im looking for in the paragraph
+int main() { //words im looking for on the paragraph 
     vector<string> wordsToLookFor = {
-        "amended from time to time",
+          "amended from time to time",
         "including but not limited to",
         "class waiver",
-        "automatic renewal"};
+        "automatic renewal"
+    };
 
-    // users  paragraph
-    string document = "";
-    string line;
-
-    cout << "Enter your paragraph line by line." << endl;
+    // telling users where to put in their paragraphs 
+    cout << "Enter your text line by line." << endl;
+    cout << "Press Enter on a blank line to separate paragraphs (this is detected automatically)." << endl;
     cout << "Type END on its own line when you're finished:" << endl;
 
-    while (getline(cin, line))
-    {
-        if (line == "END")
-            break;
-        document += line + "\n";
+    string wholeText = "";
+    string line;
+    while (getline(cin, line)) {
+        if (line == "END") break;
+        wholeText += line + "\n";
     }
 
-    vector<string> lines = split(document, '\n');
+    vector<string> paragraphs = splitIntoParagraphs(wholeText);
 
-    // checks for the words on  the paragraph automatically
     cout << endl;
-    for (int w = 0; w < wordsToLookFor.size(); w++)
-    {
-        searchPhrase(lines, wordsToLookFor[w]);
+    for (int w = 0; w < wordsToLookFor.size(); w++) {
+        searchPhrase(paragraphs, wordsToLookFor[w]);
     }
 
     return 0;
